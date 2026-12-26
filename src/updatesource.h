@@ -1,5 +1,7 @@
 #pragma once
 
+#include "packagejobs.h"
+
 #include <QHash>
 #include <QList>
 #include <QObject>
@@ -15,16 +17,6 @@ struct Update
     QString summary;
     Kind kind = Other;
     qint64 size = 0; // bytes, 0 while unknown
-};
-
-struct Progress
-{
-    enum Step { Starting, WaitingForPassword, WaitingForOthers, Downloading, Installing };
-
-    Step step = Starting;
-    int percent = -1; // of this step, -1 while unknown
-    QString package;  // being worked on, may be empty
-    bool canCancel = false;
 };
 
 // Where updates come from: PackageKit, or made-up data for demos and tests.

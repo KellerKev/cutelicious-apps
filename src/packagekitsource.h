@@ -1,17 +1,9 @@
 #pragma once
 
+#include "packagekitjobs.h"
 #include "updatesource.h"
 
-#include <QPointer>
-
-#include <functional>
-
-namespace PackageKit {
-class Transaction;
-}
-
-// Reads and installs updates through the PackageKit service, which does everything that
-// needs root and asks for a password where the system wants one. This app never runs as root.
+// Reads and installs updates through the PackageKit service.
 class PackageKitSource : public UpdateSource
 {
     Q_OBJECT
@@ -26,7 +18,6 @@ public:
 private:
     void list();
     void readSizes(const QList<Update> &updates);
-    void finishWith(PackageKit::Transaction *transaction, std::function<void()> success);
 
-    QPointer<PackageKit::Transaction> m_transaction; // the one cancel() stops
+    PackageKitJobs m_jobs;
 };

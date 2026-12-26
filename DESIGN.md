@@ -49,6 +49,8 @@ meaning alone: add a word or an icon.
 - **List.** One card, divided into sections with a heading, most urgent section first.
 - **Main actions** sit at the bottom right of the window, the primary one last.
 - **Message page.** Icon, title, one sentence, one button. For empty, done and failed.
+- **NavItem.** One line of a sidebar, for up to about a dozen groups.
+- **TextField.** For search, at the top of what it searches. Results appear while typing.
 - **BusyDots.** For waiting without a known end. Say what is being waited for.
 - **ProgressBar.** For waiting with a known end. Each step says its name and starts at 0.
 - **Question page.** A message page with two buttons, the one that goes on being `primary`

@@ -133,23 +133,6 @@ void UpdateModel::setProgress(const Progress &progress)
     Q_EMIT progressChanged();
 }
 
-QString UpdateModel::step() const
-{
-    switch (m_progress.step) {
-    case Progress::Starting:
-        return u"starting"_s;
-    case Progress::WaitingForPassword:
-        return u"password"_s;
-    case Progress::WaitingForOthers:
-        return u"others"_s;
-    case Progress::Downloading:
-        return u"downloading"_s;
-    case Progress::Installing:
-        return u"installing"_s;
-    }
-    return {};
-}
-
 void UpdateModel::setState(const QString &state)
 {
     m_state = state;

@@ -98,6 +98,34 @@ private Q_SLOTS:
         QTRY_COMPARE(cancelled.count(), 1);
     }
 
+    void installsByName()
+    {
+        PackageKitJobs jobs;
+        QSignalSpy prepared(&jobs, &PackageJobs::prepared);
+        QSignalSpy finished(&jobs, &PackageJobs::finished);
+        QSignalSpy failed(&jobs, &PackageJobs::failed);
+        jobs.prepare(PackageJobs::Install, {u"good"_s});
+        QTRY_COMPARE(prepared.count(), 1);
+        QCOMPARE(prepared.at(0).at(0).toStringList(), QStringList());
+        jobs.run(PackageJobs::Install, {u"good"_s});
+        QTRY_COMPARE(finished.count(), 1);
+        jobs.prepare(PackageJobs::Install, {u"missing"_s});
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(failed.at(0).at(0).toString().contains(u"missing"_s));
+    }
+
+    void removeListsWhatDependsOnIt()
+    {
+        PackageKitJobs jobs;
+        QSignalSpy prepared(&jobs, &PackageJobs::prepared);
+        QSignalSpy finished(&jobs, &PackageJobs::finished);
+        jobs.prepare(PackageJobs::Remove, {u"good"_s});
+        QTRY_COMPARE(prepared.count(), 1);
+        QCOMPARE(prepared.at(0).at(0).toStringList(), (QStringList{u"depends-on-it"_s, u"good"_s}));
+        jobs.run(PackageJobs::Remove, {u"good"_s});
+        QTRY_COMPARE(finished.count(), 1);
+    }
+
     void failureKeepsTheReason()
     {
         PackageKitSource source;

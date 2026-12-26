@@ -1,4 +1,14 @@
-# Cutelicious Updater
+# Cutelicious Apps
+
+Light apps for LXQt and Lubuntu, written in C++ and Qt 6:
+
+- **Cutelicious Updater** shows and installs software updates.
+- **Cutelicious Software** finds, installs and removes apps.
+
+Part of [Cutelicious](https://github.com/KellerKev/lxqt-cutelicious), a calm look for LXQt.
+The look follows [DESIGN.md](DESIGN.md), and the shared components are in `ui/`.
+
+## Cutelicious Updater
 
 Shows which software updates are available on Lubuntu and installs them. "Check again"
 downloads fresh package lists.
@@ -21,13 +31,28 @@ The PackageKit service does the work, so the app itself never runs as root:
 | --- | --- |
 | ![List of available updates](screenshots/updates.png) | ![Download progress](screenshots/installing-dark.png) |
 
-Part of [Cutelicious](https://github.com/KellerKev/lxqt-cutelicious), a calm look for LXQt.
-The look follows [DESIGN.md](DESIGN.md), and the shared components are in `ui/`.
+## Cutelicious Software
+
+Finds, installs and removes apps: a light alternative to Discover.
+On a laptop with 4 GB it takes about 140 MB of memory, where Discover takes 340.
+
+- It reads the AppStream data that `apt` downloads anyway, so searching works offline.
+- Before removing anything it lists all that would go, and warns if other software needs it.
+- It shows apps from the Ubuntu archive. Snaps, Flatpaks and apps from other sources are
+  not included, and there are no screenshots or reviews.
+
+It has been tried with real app lists and dry runs, but not yet with real installations.
+
+| Search | App, dark mode |
+| --- | --- |
+| ![Search results](screenshots/software-search.png) | ![Page of an app](screenshots/software-app-dark.png) |
+
+Run `build/cutelicious-software`, or with `--demo list` (or `app`, `confirm`, `installing`).
 
 ## Build
 
     sudo apt install g++ cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-tools-dev \
-        qt6-l10n-tools libpackagekitqt6-dev qml6-module-qtquick qml6-module-qtquick-templates \
+        qt6-l10n-tools libpackagekitqt6-dev libappstreamqt-dev qml6-module-qtquick qml6-module-qtquick-templates \
         qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qttest
     cmake -S . -B build -G Ninja
     cmake --build build
@@ -39,9 +64,9 @@ Then run `build/cutelicious-updater`. Useful options:
   screens: `none`, `error`, `busy`, `confirm`, `installing`, `installed`, `installerror`
 - `--light`, `--dark` ignore the desktop's setting
 
-To add it to the app menu for your user only: `cmake --install build --prefix ~/.local`.
-To remove it, delete `~/.local/bin/cutelicious-updater` and
-`~/.local/share/applications/cutelicious-updater.desktop`.
+To add both to the app menu for your user only: `cmake --install build --prefix ~/.local`.
+To remove them, delete `cutelicious-updater` and `cutelicious-software` from `~/.local/bin`,
+and their `.desktop` files from `~/.local/share/applications`.
 
 ## Layout
 
@@ -49,11 +74,13 @@ To remove it, delete `~/.local/bin/cutelicious-updater` and
 | --- | --- |
 | `ui/` | `Cutelicious.Ui`: theme and shared components |
 | `src/` | Update sources and the list model |
-| `app/` | The window |
+| `app/` | The updater's window |
+| `software/` | Cutelicious Software |
 | `i18n/` | German and Dutch |
 | `tests/` | Model, contrast, button and window tests, and installing with a pretend PackageKit (needs `python3-gi`) |
 
-After changing texts: `cmake --build build --target update_translations`.
+After changing texts: `cmake --build build --target update_translations` and
+`update_software_translations`.
 
 ## License
 

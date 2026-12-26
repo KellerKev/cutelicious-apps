@@ -25,6 +25,16 @@ foreach(scenario updates none error busy confirm installing installed installerr
     set_tests_properties(window-${scenario} PROPERTIES FAIL_REGULAR_EXPRESSION "\\.qml:[0-9]+|TypeError|ReferenceError")
 endforeach()
 
+qt_add_executable(tst_appmodel tst_appmodel.cpp)
+target_link_libraries(tst_appmodel PRIVATE softwarecore Qt6::Test)
+add_test(NAME appmodel COMMAND tst_appmodel)
+
+foreach(scenario list app confirm installing)
+    add_test(NAME software-${scenario}
+        COMMAND cutelicious-software --demo ${scenario} --grab ${CMAKE_CURRENT_BINARY_DIR}/software-${scenario}.png)
+    set_tests_properties(software-${scenario} PROPERTIES FAIL_REGULAR_EXPRESSION "\\.qml:[0-9]+|TypeError|ReferenceError")
+endforeach()
+
 get_property(all_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${all_tests} PROPERTIES TIMEOUT 30
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")

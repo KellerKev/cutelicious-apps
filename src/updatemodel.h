@@ -40,7 +40,7 @@ public:
     QStringList removals() const { return m_removals; }
     int installed() const { return m_installed; }
     bool restartNeeded() const { return m_restartNeeded; }
-    QString step() const; // "starting", "password", "others", "downloading" or "installing"
+    QString step() const { return stepName(m_progress.step); } // "starting", "password", "others", "downloading" or "installing"
     int percent() const { return m_progress.percent; } // -1 while unknown
     QString packageName() const { return m_progress.package; }
     bool canCancel() const { return m_progress.canCancel; }

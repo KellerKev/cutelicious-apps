@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Software
+Name[de]=Software
+Name[nl]=Software
+Comment=Find, install and remove apps
+Comment[de]=Programme finden, installieren und entfernen
+Comment[nl]=Apps zoeken, installeren en verwijderen
+Exec=cutelicious-software
+Icon=system-software-install
+Categories=System;Settings;PackageManager;Qt;

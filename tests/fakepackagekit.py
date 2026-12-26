@@ -14,7 +14,10 @@ MAIN = Gio.DBusNodeInfo.new_for_xml(f"""<node><interface name="{NAME}">
 WORK = Gio.DBusNodeInfo.new_for_xml(f"""<node><interface name="{NAME}.Transaction">
 <method name="SetHints"><arg direction="in" type="as"/></method>
 <method name="Cancel"/>
+<method name="Resolve"><arg direction="in" type="t"/><arg direction="in" type="as"/></method>
 <method name="UpdatePackages"><arg direction="in" type="t"/><arg direction="in" type="as"/></method>
+<method name="InstallPackages"><arg direction="in" type="t"/><arg direction="in" type="as"/></method>
+<method name="RemovePackages"><arg direction="in" type="t"/><arg direction="in" type="as"/><arg direction="in" type="b"/><arg direction="in" type="b"/></method>
 <property name="Role" type="u" access="read"/>
 </interface></node>""").interfaces[0]
 SIMULATE, ONLY_TRUSTED = 1 << 2, 1 << 1
@@ -53,7 +56,21 @@ class Transaction:
             self.hints = args.unpack()[0]
         elif method == "Cancel" and self.waiting:
             self.end(CANCELLED, (17, "cancelled"))
-        elif method == "UpdatePackages":
+        elif method == "Resolve":
+            for name in args.unpack()[1]:
+                if name != "missing":
+                    self.package(2, name + ";1;amd64;test")
+            self.end(SUCCESS)
+        elif method == "RemovePackages":
+            flags, ids, allow_deps, autoremove = args.unpack()
+            if not allow_deps or autoremove:
+                self.end(FAILED, (4, "wrong arguments"))
+                return
+            if flags & SIMULATE:
+                self.package(13, ids[0])
+                self.package(13, "depends-on-it;1;amd64;installed")
+            self.end(SUCCESS)
+        elif method in ("UpdatePackages", "InstallPackages"):
             steps = self.update(*args.unpack())
             GLib.timeout_add(20, lambda: next(steps, "done") != "done")
 
