@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Name[de]=Aktualisierungen
+Name[nl]=Updates
+Comment=See and install software updates
+Comment[de]=Software-Aktualisierungen anzeigen und installieren
+Comment[nl]=Software-updates bekijken en installeren
+Exec=cutelicious-updater
+Icon=system-software-update
+Categories=System;Settings;PackageManager;Qt;
