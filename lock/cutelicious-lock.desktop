@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cutelicious lock screen
+Name[de]=Cutelicious-Sperrbildschirm
+Name[nl]=Cutelicious-vergrendelscherm
+Exec=cutelicious-lock --watch
+Icon=system-lock-screen
+OnlyShowIn=LXQt;

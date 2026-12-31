@@ -47,6 +47,7 @@ install(TARGETS cutelicious-updater RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/cutelicious-updater.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
 add_subdirectory(software)
+add_subdirectory(lock)
 
 include(CTest)
 if(BUILD_TESTING)
