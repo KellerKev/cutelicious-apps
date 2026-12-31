@@ -29,7 +29,12 @@ qt_add_executable(tst_appmodel tst_appmodel.cpp)
 target_link_libraries(tst_appmodel PRIVATE softwarecore Qt6::Test)
 add_test(NAME appmodel COMMAND tst_appmodel)
 
-foreach(scenario list app confirm installing)
+# Talks to a pretend snapd, never to the real one.
+qt_add_executable(tst_snaps tst_snaps.cpp)
+target_link_libraries(tst_snaps PRIVATE softwarecore Qt6::Test)
+add_test(NAME snaps COMMAND tst_snaps)
+
+foreach(scenario list app confirm snap classic installing)
     add_test(NAME software-${scenario}
         COMMAND cutelicious-software --demo ${scenario} --grab ${CMAKE_CURRENT_BINARY_DIR}/software-${scenario}.png)
     set_tests_properties(software-${scenario} PROPERTIES FAIL_REGULAR_EXPRESSION "\\.qml:[0-9]+|TypeError|ReferenceError")

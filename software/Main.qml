@@ -107,20 +107,21 @@ Window {
                 spacing: Theme.space
                 Item { Layout.fillHeight: true }
                 BusyDots {
-                    visible: !root.apps.ready
+                    visible: !root.apps.ready || root.apps.searching
                     Layout.alignment: Qt.AlignHCenter
                 }
                 Text {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: !root.apps.ready ? qsTr("Reading the list of apps")
+                        : root.apps.searching ? qsTr("Searching the Snap Store")
                         : root.apps.total === 0 ? qsTr("There is no list of apps yet") : qsTr("No app found")
                     color: Theme.text
                     font { pointSize: Theme.titleSize; weight: Font.DemiBold }
                     wrapMode: Text.Wrap
                 }
                 Text {
-                    visible: root.apps.ready
+                    visible: root.apps.ready && !root.apps.searching
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: root.apps.total === 0 ? qsTr("Check for updates once, then open this window again.")

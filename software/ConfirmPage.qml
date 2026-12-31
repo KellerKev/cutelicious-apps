@@ -27,11 +27,13 @@ ColumnLayout {
         text: root.removing ? root.apps.removals.length > 1
                 ? qsTr("Careful: other software needs it. All of this will be removed:")
                 : qsTr("This will be removed from the computer:")
+            : root.apps.fullAccess ? qsTr("Most snaps run in a sandbox. This one does not: it can use all your files, like a normal program. Install it only if you trust its developer.")
             : qsTr("It can only be installed if this is removed:")
         color: Theme.subtleText
         wrapMode: Text.Wrap
     }
     Flickable { // all names, however many: nobody should agree to a shortened list
+        visible: root.apps.removals.length > 0
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: Math.min(names.implicitHeight, 48)
@@ -62,7 +64,7 @@ ColumnLayout {
         }
         Button {
             primary: true
-            text: root.removing ? qsTr("Remove") : qsTr("Remove and install")
+            text: root.removing ? qsTr("Remove") : root.apps.fullAccess ? qsTr("Install") : qsTr("Remove and install")
             onClicked: root.apps.confirm()
         }
     }

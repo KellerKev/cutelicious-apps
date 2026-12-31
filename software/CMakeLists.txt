@@ -5,10 +5,14 @@ find_package(AppStreamQt 1.0 REQUIRED)
 qt_add_library(softwarecore STATIC
     catalog.h
     appstreamcatalog.h appstreamcatalog.cpp
+    snapd.h snapd.cpp
+    snapsource.h
+    snapstore.h snapstore.cpp
+    snapjobs.h snapjobs.cpp
     demo.h demo.cpp
     appmodel.h appmodel.cpp)
 target_include_directories(softwarecore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(softwarecore PUBLIC packagejobs PRIVATE AppStreamQt)
+target_link_libraries(softwarecore PUBLIC packagejobs Qt6::Network PRIVATE AppStreamQt)
 
 qt_add_executable(cutelicious-software main.cpp)
 set_target_properties(cutelicious-software PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

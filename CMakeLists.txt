@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(cutelicious-apps VERSION 0.3.0 LANGUAGES CXX)
+project(cutelicious-apps VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Gui Qml Quick LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Gui Network Qml Quick LinguistTools)
 find_package(packagekitqt6 REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8 I18N_TRANSLATED_LANGUAGES de nl)
 

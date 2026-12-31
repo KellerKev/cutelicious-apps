@@ -3,6 +3,8 @@
 #include "colorscheme.h"
 #include "demo.h"
 #include "packagekitjobs.h"
+#include "snapjobs.h"
+#include "snapstore.h"
 
 #include <QCommandLineParser>
 #include <QFontDatabase>
@@ -33,7 +35,7 @@ int main(int argc, char *argv[])
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();
-    const QCommandLineOption demo(u"demo"_s, u"Show made-up apps: list, app, confirm or installing."_s, u"scenario"_s);
+    const QCommandLineOption demo(u"demo"_s, u"Show made-up apps: list, app, confirm, snap, classic or installing."_s, u"scenario"_s);
     const QCommandLineOption search(u"search"_s, u"Start with a search."_s, u"words"_s);
     const QCommandLineOption light(u"light"_s, u"Use light mode."_s);
     const QCommandLineOption dark(u"dark"_s, u"Use dark mode."_s);
@@ -48,15 +50,22 @@ int main(int argc, char *argv[])
 
     const auto scenario = parser.value(demo);
     std::shared_ptr<Catalog> catalog;
-    std::unique_ptr<PackageJobs> jobs;
+    std::unique_ptr<PackageJobs> jobs, snapJobs;
+    std::unique_ptr<SnapSource> snaps;
+    Snapd snapd;
     if (parser.isSet(demo)) {
         catalog = std::make_shared<DemoCatalog>();
         jobs = std::make_unique<DemoJobs>(scenario == "installing"_L1);
+        snaps = std::make_unique<DemoSnaps>();
+        snapJobs = std::make_unique<DemoJobs>(false);
     } else {
         catalog = std::make_shared<AppStreamCatalog>();
         jobs = std::make_unique<PackageKitJobs>();
+        snaps = std::make_unique<SnapStore>(&snapd);
+        snapJobs = std::make_unique<SnapJobs>(&snapd);
     }
     AppModel model(catalog, jobs.get());
+    model.addSnaps(snaps.get(), snapJobs.get());
     model.setQuery(parser.value(search));
 
     QQmlApplicationEngine engine;
@@ -70,12 +79,14 @@ int main(int argc, char *argv[])
             model.show(u"radio"_s);
         else if (scenario == "installing"_L1)
             model.show(u"painter"_s);
+        else if (scenario == "snap"_L1 || scenario == "classic"_L1)
+            model.show(u"snap:editor"_s);
         if (scenario == "confirm"_L1)
             model.remove();
-        else if (scenario == "installing"_L1)
+        else if (scenario == "installing"_L1 || scenario == "classic"_L1)
             model.install();
         if (parser.isSet(grab)) {
-            QTimer::singleShot(1500, &app, [&] {
+            QTimer::singleShot(parser.isSet(search) ? 5000 : 1500, &app, [&] {
                 auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
                 const bool saved = window && window->grabWindow().save(parser.value(grab));
                 QCoreApplication::exit(saved ? 0 : 1);

@@ -2,8 +2,10 @@
 
 #include "catalog.h"
 #include "packagejobs.h"
+#include "snapsource.h"
 
 #include <QAbstractListModel>
+#include <QTimer>
 #include <QVariantMap>
 
 #include <memory>
@@ -17,11 +19,13 @@ class AppModel : public QAbstractListModel
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY filterChanged)
     Q_PROPERTY(QString category READ category WRITE setCategory NOTIFY filterChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY filterChanged)
+    Q_PROPERTY(bool searching READ searching NOTIFY filterChanged)
     Q_PROPERTY(QVariantMap app READ app NOTIFY appChanged)
     Q_PROPERTY(QString job READ job NOTIFY jobChanged)
     Q_PROPERTY(QString jobAction READ jobAction NOTIFY jobChanged)
     Q_PROPERTY(QString jobName READ jobName NOTIFY jobChanged)
     Q_PROPERTY(QStringList removals READ removals NOTIFY jobChanged)
+    Q_PROPERTY(bool fullAccess READ fullAccess NOTIFY jobChanged)
     Q_PROPERTY(QString error READ error NOTIFY jobChanged)
     Q_PROPERTY(bool restartNeeded READ restartNeeded NOTIFY jobChanged)
     Q_PROPERTY(QString step READ step NOTIFY progressChanged)
@@ -29,9 +33,10 @@ class AppModel : public QAbstractListModel
     Q_PROPERTY(bool canCancel READ canCancel NOTIFY progressChanged)
 
 public:
-    enum Role { IdRole = Qt::UserRole + 1, NameRole, SummaryRole, IconRole, InstalledRole };
+    enum Role { IdRole = Qt::UserRole + 1, NameRole, SummaryRole, IconRole, InstalledRole, SnapRole };
 
     AppModel(std::shared_ptr<Catalog> catalog, PackageJobs *jobs, QObject *parent = nullptr);
+    void addSnaps(SnapSource *source, PackageJobs *jobs); // before load()
     ~AppModel() override;
 
     int rowCount(const QModelIndex &parent = {}) const override;
@@ -45,14 +50,17 @@ public:
     QString category() const { return m_category; } // "" for all, "installed", or see categoryOf()
     void setCategory(const QString &category);
 
-    // Empty when none is open, otherwise name, summary, icon, package, installed, canOpen,
-    // description, homepage, license and developer.
+    bool searching() const { return m_searching; } // the snap store has not answered yet
+
+    // Empty when none is open, otherwise name, summary, icon, package, installed, canOpen, snap,
+    // classic, verified, description, homepage, license and developer.
     QVariantMap app() const { return m_app; }
 
     QString job() const { return m_job; } // "", "preparing", "confirm", "working", "done" or "failed"
     QString jobAction() const { return m_action == PackageJobs::Remove ? QStringLiteral("remove") : QStringLiteral("install"); }
     QString jobName() const { return m_jobApp.name; }
     QStringList removals() const { return m_removals; }
+    bool fullAccess() const { return m_action == PackageJobs::Install && m_jobApp.classic; }
     QString error() const { return m_error; }
     bool restartNeeded() const { return m_restartNeeded; }
     QString step() const { return stepName(m_progress.step); }
@@ -77,6 +85,10 @@ Q_SIGNALS:
     void progressChanged();
 
 private:
+    void connectJobs(PackageJobs *jobs);
+    void mergeSnaps();
+    PackageJobs *jobs() const { return m_jobApp.snap ? m_snapJobs : m_jobs; }
+    QStringList jobPackages() const;
     void filter();
     void readInstalled();
     void refreshApp();
@@ -88,6 +100,12 @@ private:
 
     std::shared_ptr<Catalog> m_catalog;
     PackageJobs *m_jobs;
+    SnapSource *m_snaps = nullptr;
+    PackageJobs *m_snapJobs = nullptr;
+    QList<App> m_installedSnaps;
+    QList<App> m_foundSnaps; // by the last search
+    QTimer m_searchTimer;    // waits until the user stops typing
+    bool m_searching = false;
     QList<App> m_apps;  // sorted by name
     QList<int> m_shown; // rows into m_apps
     bool m_ready = false;

@@ -20,6 +20,7 @@ Item {
     }
     Rectangle {
         visible: root.source === "" || image.status === Image.Error
+                 || (image.status === Image.Loading && root.source.startsWith("https:"))
         anchors.fill: parent
         radius: Theme.radius
         color: Theme.pressed

@@ -15,6 +15,8 @@ TestCase {
             property string query
             property string category
             property var app: ({})
+            property bool searching: false
+            property bool fullAccess: false
             property string job
             property string jobAction: "install"
             property string jobName: "Some App With A Really Long Name"
@@ -33,7 +35,7 @@ TestCase {
             function cancel() { calls.push("cancel") }
             function dismiss() { calls.push("dismiss") }
             function launch() { calls.push("launch") }
-            ListElement { appId: "a"; name: "A"; summary: "b"; iconSource: ""; installed: true }
+            ListElement { appId: "a"; name: "A"; summary: "b"; iconSource: ""; installed: true; snap: true }
         }
     }
     readonly property var longApp: ({
@@ -106,10 +108,14 @@ TestCase {
         const rows = []
         for (const job of ["", "preparing", "confirm", "working", "done", "failed"])
             rows.push({ tag: "list " + job, job: job, app: {} }, { tag: "app " + job, job: job, app: longApp })
+        rows.push({ tag: "without sandbox", job: "confirm", app: longApp, fullAccess: true })
         return rows
     }
     function test_fits(data) {
         apps.app = data.app
+        apps.fullAccess = data.fullAccess ?? false
+        if (apps.fullAccess)
+            apps.removals = []
         apps.job = data.job
         wait(50)
         const bar = findChild(window, "jobBar")

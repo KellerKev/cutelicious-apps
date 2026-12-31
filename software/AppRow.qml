@@ -12,6 +12,7 @@ T.ItemDelegate {
     required property string summary
     required property string iconSource
     required property bool installed
+    required property bool snap
 
     implicitHeight: 48 + 2 * Theme.space
     Accessible.name: name + ", " + summary
@@ -44,8 +45,8 @@ T.ItemDelegate {
             }
         }
         Text {
-            visible: root.installed
-            text: qsTr("Installed")
+            visible: text !== ""
+            text: [root.snap && "Snap", root.installed && qsTr("Installed")].filter(t => t).join(" · ")
             color: Theme.subtleText
             font.pointSize: Theme.smallSize
         }

@@ -92,9 +92,11 @@ ColumnLayout {
             }
             Text {
                 Layout.fillWidth: true
-                text: [root.app.developer && qsTr("By %1").arg(root.app.developer),
+                text: [root.app.developer && (!root.app.snap ? qsTr("By %1") : root.app.verified ? qsTr("By %1 (verified)")
+                           : qsTr("By %1 (not verified)")).arg(root.app.developer),
                        root.app.license && qsTr("License: %1").arg(root.app.license),
-                       qsTr("Package: %1").arg(root.app.package ?? "")].filter(t => t).join("\n")
+                       (root.app.snap ? qsTr("Snap: %1") : qsTr("Package: %1")).arg(root.app.package ?? ""),
+                       root.app.classic && qsTr("Runs without a sandbox, with access to all your files")].filter(t => t).join("\n")
                 textFormat: Text.PlainText
                 color: Theme.subtleText
                 font.pointSize: Theme.smallSize

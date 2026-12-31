@@ -38,16 +38,23 @@ On a laptop with 4 GB it takes about 140 MB of memory, where Discover takes 340.
 
 - It reads the AppStream data that `apt` downloads anyway, so searching works offline.
 - Before removing anything it lists all that would go, and warns if other software needs it.
-- It shows apps from the Ubuntu archive. Snaps, Flatpaks and apps from other sources are
-  not included, and there are no screenshots or reviews.
+- **Snaps** are included: installed ones are in the list, others appear when you search.
+  For that your search words go to the Snap Store. Everything else works without it, and
+  without snapd.
+- Each snap says whether the store has verified its developer. Before installing one that
+  runs without a sandbox, the app explains that and asks. Snaps update by themselves.
+- Flatpaks and apps from other sources are not included, and there are no screenshots or
+  reviews.
 
-It has been tried with real app lists and dry runs, but not yet with real installations.
+**Early version.** Installing from the Ubuntu archive has been tried for real. Installing
+and removing snaps is tested against a pretend snapd only.
 
 | Search | App, dark mode |
 | --- | --- |
 | ![Search results](screenshots/software-search.png) | ![Page of an app](screenshots/software-app-dark.png) |
 
-Run `build/cutelicious-software`, or with `--demo list` (or `app`, `confirm`, `installing`).
+Run `build/cutelicious-software`, or with `--demo list` (or `app`, `confirm`, `snap`,
+`classic`, `installing`).
 
 ## Build
 
@@ -77,7 +84,7 @@ and their `.desktop` files from `~/.local/share/applications`.
 | `app/` | The updater's window |
 | `software/` | Cutelicious Software |
 | `i18n/` | German and Dutch |
-| `tests/` | Model, contrast, button and window tests, and installing with a pretend PackageKit (needs `python3-gi`) |
+| `tests/` | Model, contrast, button and window tests, and installing with a pretend snapd and PackageKit (needs `python3-gi`) |
 
 After changing texts: `cmake --build build --target update_translations` and
 `update_software_translations`.

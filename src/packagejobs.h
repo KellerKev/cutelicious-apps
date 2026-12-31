@@ -44,6 +44,8 @@ public:
     using QObject::QObject;
 
     // Packages are PackageKit ids for Update, and plain names for Install and Remove.
+    // Snaps that the user allowed to do without a sandbox end with this:
+    static constexpr QLatin1StringView classicSuffix{"/classic"};
 
     // Tries the job without changing anything.
     // Answers with exactly one prepared(), cancelled() or failed().

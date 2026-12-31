@@ -22,6 +22,24 @@ AppDetails DemoCatalog::details(const QString &)
             u"https://example.org"_s, u"Apache-2.0"_s, u"Example Project"_s};
 }
 
+void DemoSnaps::refresh()
+{
+    App camera{u"snap:camera"_s, u"Camera"_s, u"Take pictures and videos"_s, u"camera"_s, {}, {}, u"media"_s,
+               u"camera take pictures and videos"_s, true};
+    camera.snap = true;
+    auto editor = camera;
+    editor.id = u"snap:editor"_s;
+    editor.name = u"Editor"_s;
+    editor.package = u"editor"_s;
+    editor.summary = u"Write programs"_s;
+    editor.category = u"development"_s;
+    editor.searchText = u"editor write programs"_s;
+    editor.installed = false;
+    editor.classic = true;
+    editor.details = {u"<p>Needs to see all files.</p>"_s, u"https://example.org"_s, u"Apache-2.0"_s, u"Example Project"_s};
+    Q_EMIT installed({camera, editor});
+}
+
 DemoJobs::DemoJobs(bool standStill, QObject *parent)
     : PackageJobs(parent)
     , m_standStill(standStill)
