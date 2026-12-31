@@ -46,8 +46,8 @@ On a laptop with 4 GB it takes about 140 MB of memory, where Discover takes 340.
 - Flatpaks and apps from other sources are not included, and there are no screenshots or
   reviews.
 
-**Early version.** Installing from the Ubuntu archive has been tried for real. Installing
-and removing snaps is tested against a pretend snapd only.
+**Early version.** Installing an app from the Ubuntu archive, and installing and removing a
+snap, have been tried for real.
 
 | Search | App, dark mode |
 | --- | --- |
